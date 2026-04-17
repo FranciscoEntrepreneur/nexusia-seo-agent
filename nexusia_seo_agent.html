@@ -1,0 +1,369 @@
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b0f;
+  --surface:#0e1318;
+  --surface2:#141a22;
+  --border:#1e2a35;
+  --accent:#00e5a0;
+  --accent2:#0066ff;
+  --warn:#ff4d4d;
+  --text:#e8edf2;
+  --muted:#4a5a6a;
+  --font-display:'Syne',sans-serif;
+  --font-mono:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-mono);min-height:100vh}
+.app{max-width:780px;margin:0 auto;padding:2.5rem 1.5rem}
+
+/* Header */
+.header{margin-bottom:3rem}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.logo-mark{width:32px;height:32px;border:1.5px solid var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:16px;height:16px}
+.logo-name{font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:0.15em;color:var(--accent);text-transform:uppercase}
+.logo-sep{color:var(--muted);font-size:12px;margin:0 4px}
+.logo-sub{font-size:12px;color:var(--muted);letter-spacing:0.05em}
+.hero-title{font-family:var(--font-display);font-size:clamp(28px,5vw,42px);font-weight:800;line-height:1.1;margin-bottom:0.75rem}
+.hero-title span{color:var(--accent)}
+.hero-sub{font-size:12px;color:var(--muted);line-height:1.7;max-width:500px}
+
+/* Input area */
+.input-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;transition:border-color 0.2s}
+.input-block:focus-within{border-color:var(--accent)}
+.input-label{font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.input-row{display:flex;gap:10px;align-items:center}
+.url-input{flex:1;background:transparent;border:none;outline:none;font-family:var(--font-mono);font-size:13px;color:var(--text);padding:4px 0}
+.url-input::placeholder{color:var(--muted)}
+.run-btn{background:var(--accent);color:#000;border:none;border-radius:8px;padding:8px 18px;font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:0.08em;cursor:pointer;transition:all 0.15s;white-space:nowrap;text-transform:uppercase}
+.run-btn:hover{background:#00ffb3;transform:scale(1.02)}
+.run-btn:disabled{background:var(--muted);color:var(--bg);cursor:not-allowed;transform:none}
+
+/* Status bar */
+.status-bar{display:none;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:1.5rem;padding:10px 14px;background:var(--surface);border-radius:8px;border-left:2px solid var(--accent)}
+.status-bar.show{display:flex}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+
+/* Results */
+.results{display:none}
+.results.show{display:block}
+
+/* Score hero */
+.score-hero{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.score-circle{position:relative;width:80px;height:80px;flex-shrink:0}
+.score-circle svg{transform:rotate(-90deg)}
+.score-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num .num{font-family:var(--font-display);font-size:24px;font-weight:800;line-height:1}
+.score-num .lbl{font-size:9px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase}
+.score-info h2{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px}
+.score-info .domain{font-size:11px;color:var(--accent);margin-bottom:8px;word-break:break-all}
+.score-info .verdict{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Metrics grid */
+.metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center}
+.metric-card .val{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:2px}
+.metric-card .key{font-size:10px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase}
+.val.good{color:var(--accent)}
+.val.mid{color:#ffb800}
+.val.bad{color:var(--warn)}
+
+/* Issues */
+.issues-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.block-title{font-size:10px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.block-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.issue-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.issue-item:last-child{border-bottom:none;padding-bottom:0}
+.issue-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.dot-red{background:var(--warn)}
+.dot-yellow{background:#ffb800}
+.dot-green{background:var(--accent)}
+.issue-text{font-size:12px;line-height:1.6;color:var(--text)}
+.issue-text strong{color:var(--text);font-weight:500}
+
+/* AI analysis */
+.ai-block{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem;border-left:2px solid var(--accent)}
+.ai-tag{font-size:10px;letter-spacing:0.1em;color:var(--accent);text-transform:uppercase;margin-bottom:0.75rem;display:flex;align-items:center;gap:6px}
+.ai-tag::before{content:'▸';font-size:8px}
+.ai-text{font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap}
+
+/* CTA */
+.cta-block{background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border:1px solid var(--accent);border-radius:12px;padding:1.5rem;text-align:center}
+.cta-block h3{font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:6px}
+.cta-block p{font-size:12px;color:var(--muted);margin-bottom:1.25rem;line-height:1.6}
+.cta-btn{display:inline-block;background:var(--accent);color:#000;font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:10px 28px;border-radius:8px;text-decoration:none;cursor:pointer;border:none}
+.cta-btn:hover{background:#00ffb3}
+
+.error-msg{background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.3);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--warn);display:none;margin-bottom:1rem}
+.error-msg.show{display:block}
+
+/* IMPORTANT: This widget is a DEMO — the API key must be replaced with a real one */
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 13L8 3L13 13" stroke="#00e5a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 9.5H11" stroke="#00e5a0" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="logo-name">NexusIA</span>
+      <span class="logo-sep">/</span>
+      <span class="logo-sub">Agente SEO</span>
+    </div>
+    <h1 class="hero-title">Auditoría SEO<br><span>con Inteligencia Artificial</span></h1>
+    <p class="hero-sub">Ingresa cualquier URL y nuestro agente analiza velocidad, SEO técnico y factores de conversión en tiempo real.</p>
+  </div>
+
+  <div class="input-block">
+    <div class="input-label">URL a analizar</div>
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url" placeholder="https://tuempresa.cl" />
+      <button class="run-btn" id="runBtn" onclick="runAudit()">Analizar →</button>
+    </div>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="status-bar" id="statusBar">
+    <div class="pulse"></div>
+    <span id="statusText">Iniciando agente...</span>
+  </div>
+
+  <div class="results" id="results">
+    <div class="score-hero">
+      <div class="score-circle">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" stroke="#1e2a35" stroke-width="6" fill="none"/>
+          <circle cx="40" cy="40" r="34" stroke="#00e5a0" stroke-width="6" fill="none"
+            stroke-dasharray="213.6" id="scoreArc" stroke-dashoffset="213.6" stroke-linecap="round"
+            style="transition:stroke-dashoffset 1s ease"/>
+        </svg>
+        <div class="score-num">
+          <span class="num" id="scoreNum">-</span>
+          <span class="lbl">score</span>
+        </div>
+      </div>
+      <div class="score-info">
+        <h2 id="scoreTitle">Analizando...</h2>
+        <div class="domain" id="scoreDomain"></div>
+        <div class="verdict" id="scoreVerdict"></div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="val" id="mFCP">—</div>
+        <div class="key">First Paint</div>
+      </div>
+      <div class="metric-card">
+        <div class="val" id="mLCP">—</div>
+        <div class="key">LCP</div>
+      </div>
+      <div class="metric-card">
+        <div class="val" id="mCLS">—</div>
+        <div class="key">CLS</div>
+      </div>
+    </div>
+
+    <div class="issues-block">
+      <div class="block-title">Problemas detectados</div>
+      <div id="issuesList"></div>
+    </div>
+
+    <div class="ai-block">
+      <div class="ai-tag">Análisis del Agente NexusIA</div>
+      <div class="ai-text" id="aiText">Procesando...</div>
+    </div>
+
+    <div class="cta-block">
+      <h3>¿Quieres la auditoría completa?</h3>
+      <p>Este es solo el diagnóstico inicial. Con NexusIA obtienes un plan de acción detallado, correcciones técnicas y seguimiento mensual.</p>
+      <button class="cta-btn" onclick="sendPrompt('Francisco, quiero la auditoría completa de NexusIA para mi sitio')">Solicitar auditoría completa →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ANTHROPIC_KEY = 'YOUR_ANTHROPIC_API_KEY';
+
+function setStatus(msg){
+  document.getElementById('statusText').textContent = msg;
+}
+
+function showError(msg){
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.classList.add('show');
+}
+
+function hideError(){
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function scoreColor(s){
+  if(s>=80) return 'good';
+  if(s>=50) return 'mid';
+  return 'bad';
+}
+
+function metricClass(val, thresholds){
+  const n = parseFloat(val);
+  if(n <= thresholds[0]) return 'good';
+  if(n <= thresholds[1]) return 'mid';
+  return 'bad';
+}
+
+function animateScore(score){
+  const circ = 213.6;
+  const arc = document.getElementById('scoreArc');
+  const offset = circ - (score/100)*circ;
+  setTimeout(()=>{ arc.style.strokeDashoffset = offset; }, 100);
+  const color = score>=80?'#00e5a0':score>=50?'#ffb800':'#ff4d4d';
+  arc.style.stroke = color;
+  const numEl = document.getElementById('scoreNum');
+  numEl.style.color = color;
+  let cur = 0;
+  const step = score/40;
+  const iv = setInterval(()=>{
+    cur = Math.min(cur+step, score);
+    numEl.textContent = Math.round(cur);
+    if(cur>=score) clearInterval(iv);
+  }, 25);
+}
+
+async function fetchPageSpeed(url){
+  const api = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=performance&category=seo&category=accessibility`;
+  const res = await fetch(api);
+  if(!res.ok) throw new Error('No se pudo analizar la URL. Verifica que sea válida y accesible.');
+  return res.json();
+}
+
+async function fetchClaudeAnalysis(url, metrics, issues){
+  const prompt = `Eres el agente SEO de NexusIA, una agencia de marketing con inteligencia artificial fundada por Francisco Olivares, Ingeniero en Conectividad y Redes especialista en datos y conversión.
+
+Analiza este sitio web y entrega un diagnóstico profesional en español:
+
+URL: ${url}
+Score de rendimiento móvil: ${metrics.performance}/100
+Score SEO técnico: ${metrics.seo}/100
+Score accesibilidad: ${metrics.accessibility}/100
+First Contentful Paint: ${metrics.fcp}
+Largest Contentful Paint: ${metrics.lcp}
+Cumulative Layout Shift: ${metrics.cls}
+
+Problemas detectados por PageSpeed:
+${issues.map(i=>`- ${i}`).join('\n')}
+
+Entrega:
+1. Un párrafo de diagnóstico directo (2-3 oraciones) sobre el estado general del sitio
+2. Los 3 problemas más críticos que están afectando el posicionamiento y la conversión
+3. Una recomendación de prioridad inmediata
+
+Sé directo, técnico pero comprensible. Habla como experto que conoce el impacto en ventas. Máximo 200 palabras.`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':ANTHROPIC_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})
+  });
+  if(!res.ok) throw new Error('Error al contactar al agente IA');
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+async function runAudit(){
+  hideError();
+  const url = document.getElementById('urlInput').value.trim();
+  if(!url || !url.startsWith('http')){
+    showError('Ingresa una URL válida que comience con https://');
+    return;
+  }
+  if(ANTHROPIC_KEY === 'YOUR_ANTHROPIC_API_KEY'){
+    showError('⚠ Configura tu API key de Anthropic en el código (variable ANTHROPIC_KEY) para activar el análisis con IA.');
+    return;
+  }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('statusBar').classList.add('show');
+
+  try {
+    setStatus('Conectando con Google PageSpeed...');
+    const psData = await fetchPageSpeed(url);
+
+    setStatus('Extrayendo métricas técnicas...');
+    const cats = psData.lighthouseResult.categories;
+    const audits = psData.lighthouseResult.audits;
+
+    const metrics = {
+      performance: Math.round((cats.performance?.score||0)*100),
+      seo: Math.round((cats.seo?.score||0)*100),
+      accessibility: Math.round((cats.accessibility?.score||0)*100),
+      fcp: audits['first-contentful-paint']?.displayValue || '—',
+      lcp: audits['largest-contentful-paint']?.displayValue || '—',
+      cls: audits['cumulative-layout-shift']?.displayValue || '—',
+    };
+
+    const issueAudits = ['render-blocking-resources','unused-css-rules','uses-optimized-images',
+      'uses-text-compression','efficient-animated-content','uses-rel-preload',
+      'meta-description','document-title','link-text','image-alt'];
+    const issues = issueAudits
+      .filter(k => audits[k] && audits[k].score !== null && audits[k].score < 0.9)
+      .map(k => audits[k].title)
+      .slice(0,6);
+
+    setStatus('Agente NexusIA analizando con IA...');
+    const aiAnalysis = await fetchClaudeAnalysis(url, metrics, issues);
+
+    setStatus('Generando reporte...');
+
+    const globalScore = Math.round((metrics.performance*0.5)+(metrics.seo*0.35)+(metrics.accessibility*0.15));
+    animateScore(globalScore);
+
+    const domain = new URL(url).hostname;
+    document.getElementById('scoreDomain').textContent = domain;
+    document.getElementById('scoreTitle').textContent =
+      globalScore>=80?'Sitio bien optimizado':globalScore>=50?'Requiere mejoras':'Problemas críticos detectados';
+    document.getElementById('scoreVerdict').textContent =
+      `Rendimiento: ${metrics.performance}/100 · SEO: ${metrics.seo}/100 · Accesibilidad: ${metrics.accessibility}/100`;
+
+    const fcpEl = document.getElementById('mFCP');
+    fcpEl.textContent = metrics.fcp;
+    fcpEl.className = 'val '+metricClass(parseFloat(metrics.fcp),[1.8,3]);
+
+    const lcpEl = document.getElementById('mLCP');
+    lcpEl.textContent = metrics.lcp;
+    lcpEl.className = 'val '+metricClass(parseFloat(metrics.lcp),[2.5,4]);
+
+    const clsEl = document.getElementById('mCLS');
+    clsEl.textContent = metrics.cls;
+    clsEl.className = 'val '+metricClass(parseFloat(metrics.cls),[0.1,0.25]);
+
+    const issueColors = ['dot-red','dot-red','dot-yellow','dot-yellow','dot-green','dot-green'];
+    document.getElementById('issuesList').innerHTML = issues.length
+      ? issues.map((iss,i)=>`<div class="issue-item"><div class="issue-dot ${issueColors[i]||'dot-yellow'}"></div><div class="issue-text">${iss}</div></div>`).join('')
+      : '<div class="issue-item"><div class="issue-dot dot-green"></div><div class="issue-text">No se detectaron problemas críticos. ¡Buen trabajo!</div></div>';
+
+    document.getElementById('aiText').textContent = aiAnalysis;
+
+    document.getElementById('statusBar').classList.remove('show');
+    document.getElementById('results').classList.add('show');
+
+  } catch(e){
+    document.getElementById('statusBar').classList.remove('show');
+    showError(e.message || 'Ocurrió un error. Intenta nuevamente.');
+  }
+
+  btn.disabled = false;
+}
+
+document.getElementById('urlInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter') runAudit();
+});
+</script>
